@@ -109,6 +109,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   min-height: 78px;
   padding: 8px clamp(16px, 4vw, 56px);
 }
@@ -117,12 +118,15 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   color: var(--ink);
   text-decoration: none;
 }
 
 .brand span {
   display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .brand strong {
@@ -139,6 +143,7 @@ textarea:focus-visible {
 
 .main-navigation {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
@@ -158,6 +163,7 @@ textarea:focus-visible {
   cursor: pointer;
   font-weight: 650;
   line-height: 1.2;
+  overflow-wrap: anywhere;
   text-decoration: none;
 }
 
@@ -710,14 +716,11 @@ details > :not(summary) {
 
 @media (min-width: 821px) and (max-width: 1100px) {
   .header-main {
-    gap: 12px;
     padding-inline: 20px;
   }
   .brand {
-    min-width: 0;
-  }
-  .brand strong {
-    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 40%;
   }
   .brand small {
     display: none;
@@ -726,7 +729,6 @@ details > :not(summary) {
   .nav-action {
     padding: 10px 9px;
     font-size: 0.84rem;
-    white-space: nowrap;
   }
 }
 
@@ -768,7 +770,6 @@ details > :not(summary) {
     width: 100%;
     border-radius: 11px;
     text-align: left;
-    white-space: nowrap;
   }
   .split {
     grid-template-columns: 1fr;

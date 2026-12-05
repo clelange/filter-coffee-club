@@ -14,6 +14,8 @@ const recipes: Record<MineralWater['preset'], [number, number, number]> = {
 };
 
 export const waterPresets = Object.keys(recipes) as MineralWater['preset'][];
+export const baristaHustleWaterUrl =
+  'https://www.baristahustle.com/diy-water-recipes-the-world-in-two-bottles/';
 export type WaterDraft =
   | Exclude<WaterProfile, MineralWater>
   | {
@@ -62,10 +64,26 @@ function microgramsPerLitre(water: MineralWater): bigint[] {
   return apportion(weights, 1_000_000_000n);
 }
 
+function roundedGrams(weights: bigint[], tenths: bigint): number[] {
+  return apportion(weights, tenths).map((weight) => Number(weight) / 10);
+}
+
+export function waterBatchWeights(preset: MineralWater['preset'], volumeMl: number | null) {
+  if (volumeMl === null || volumeMl < 1 || !Number.isInteger(volumeMl)) return null;
+  const tenths = volumeMl * 10;
+  if (!Number.isSafeInteger(tenths)) return null;
+
+  // Use 1 g per mL and round together so the displayed weights add up to the target.
+  const weights = recipes[preset].map((weight) => BigInt(Math.round(weight * 1_000_000)));
+  const [buffer_g, magnesium_g, distilled_g] = roundedGrams(weights, BigInt(tenths));
+  return { buffer_g, magnesium_g, distilled_g };
+}
+
 export function waterMixDescription(water: MineralWater): string {
   // Round the saved one-litre profile to display precision, even in the unsaved preview.
-  const tenths = apportion(microgramsPerLitre(water), 10_000n);
-  const [buffer, magnesium, distilled] = tenths.map((value) => (Number(value) / 10).toFixed(1));
+  const [buffer, magnesium, distilled] = roundedGrams(microgramsPerLitre(water), 10_000n).map(
+    (weight) => weight.toFixed(1)
+  );
   return `Per litre · ${buffer} g buffer concentrate · ${magnesium} g magnesium concentrate · ${distilled} g distilled water`;
 }
 

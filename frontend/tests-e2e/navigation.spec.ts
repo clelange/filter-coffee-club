@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import type { AppSettings, DeviceMode, Session } from '../src/lib/types';
 
 interface NavigationOptions {
+  appName?: string;
+  displayName?: string;
   signedIn?: boolean;
   role?: 'admin' | 'member';
   deviceMode?: DeviceMode;
@@ -12,7 +14,7 @@ interface NavigationOptions {
 async function mockNavigation(page: Page, options: NavigationOptions = {}) {
   let signedIn = options.signedIn ?? true;
   const settings: AppSettings = {
-    app_name: 'Filter Coffee Club',
+    app_name: options.appName ?? 'Filter Coffee Club',
     app_version: 'development',
     subtitle: 'Navigation test',
     public_base_url: null,
@@ -34,7 +36,7 @@ async function mockNavigation(page: Page, options: NavigationOptions = {}) {
   const session: Session = {
     profile: {
       id: 1,
-      display_name: 'Ada',
+      display_name: options.displayName ?? 'Ada',
       role: options.role ?? 'admin',
       active: true,
       pin_change_required: options.pinChangeRequired ?? false
@@ -83,13 +85,18 @@ async function mockNavigation(page: Page, options: NavigationOptions = {}) {
 }
 
 const scenarios: { name: string; options: NavigationOptions; items: string[] }[] = [
-  { name: 'signed out', options: { signedIn: false }, items: ['Home', 'Coffees', 'Sign in'] },
+  {
+    name: 'signed out',
+    options: { signedIn: false },
+    items: ['Home', 'Coffees', 'Mix water', 'Sign in']
+  },
   {
     name: 'personal admin',
     options: {},
     items: [
       'Coffees',
       'Equipment',
+      'Mix water',
       'Members',
       'Analytics',
       'Admin',
@@ -101,17 +108,35 @@ const scenarios: { name: string; options: NavigationOptions; items: string[] }[]
   {
     name: 'member',
     options: { role: 'member' },
-    items: ['Coffees', 'Equipment', 'Members', 'Analytics', 'Change PIN', 'Ada', 'Sign out']
+    items: [
+      'Coffees',
+      'Equipment',
+      'Mix water',
+      'Members',
+      'Analytics',
+      'Change PIN',
+      'Ada',
+      'Sign out'
+    ]
   },
   {
     name: 'kiosk admin',
     options: { deviceMode: 'kiosk' },
-    items: ['Coffees', 'Equipment', 'Members', 'Analytics', 'Change PIN', 'Ada', 'Sign out']
+    items: [
+      'Coffees',
+      'Equipment',
+      'Mix water',
+      'Members',
+      'Analytics',
+      'Change PIN',
+      'Ada',
+      'Sign out'
+    ]
   },
   {
     name: 'demo admin',
     options: { demoMode: true },
-    items: ['Coffees', 'Equipment', 'Members', 'Analytics', 'Admin', 'Ada', 'Sign out']
+    items: ['Coffees', 'Equipment', 'Mix water', 'Members', 'Analytics', 'Admin', 'Ada', 'Sign out']
   },
   {
     name: 'required PIN change',
@@ -132,6 +157,90 @@ for (const scenario of scenarios) {
     await expect(navigation.locator('a, button')).toHaveText(scenario.items);
   });
 }
+
+test('the full desktop menu fits beside the club name near the mobile breakpoint', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 821, height: 700 });
+  await mockNavigation(page);
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(navigation.getByRole('link', { name: 'Mix water', exact: true })).toBeVisible();
+  const brand = await page
+    .getByRole('link', { name: 'Filter Coffee Club home' })
+    .locator('strong')
+    .boundingBox();
+  const menu = await navigation.boundingBox();
+  expect(brand && menu && brand.x + brand.width <= menu.x).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('long club and member names fit the narrow desktop and mobile menus', async ({ page }) => {
+  const appName = 'FilterCoffeeClub'.repeat(7);
+  const displayName = 'MemberName'.repeat(7);
+  await page.setViewportSize({ width: 821, height: 700 });
+  await mockNavigation(page, { appName, displayName });
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(navigation.getByRole('link', { name: 'Mix water', exact: true })).toBeVisible();
+  await expect(navigation.getByRole('link', { name: displayName })).toBeVisible();
+  const brand = await page.getByText(appName, { exact: true }).boundingBox();
+  const menu = await navigation.boundingBox();
+  expect(brand && menu && brand.x + brand.width <= menu.x).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(navigation.getByRole('link', { name: displayName })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('mixes a batch from the mobile menu before signing in', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await mockNavigation(page, { signedIn: false });
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  await menu.click();
+  await page.getByRole('link', { name: 'Mix water', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Mix water', exact: true })).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  const calculator = page.getByRole('region', { name: 'Water calculator' });
+  const volume = calculator.getByRole('spinbutton', { name: 'Target volume' });
+  const recipe = calculator.getByRole('combobox', { name: 'Recipe' });
+  const weights = calculator.locator('dd');
+  await expect(recipe.locator('option')).toHaveCount(8);
+  await expect(calculator.locator('dt')).toHaveText([
+    'Demineralised water',
+    'Magnesium concentrate',
+    'Buffer concentrate'
+  ]);
+  await expect(weights).toHaveText(['527.5 g', '48.4 g', '24.1 g']);
+  for (const invalid of ['', '0', '12.5']) {
+    await volume.fill(invalid);
+    await expect(weights).toHaveCount(0);
+    await expect(calculator.getByText(/positive whole number/)).toBeVisible();
+  }
+  await volume.fill('500');
+  await recipe.selectOption('Rao Water');
+  await expect(weights).toHaveText(['437.1 g', '37.8 g', '25.1 g']);
+});
+
+test('sets a batch volume with the kiosk keypad', async ({ page }) => {
+  await mockNavigation(page, { deviceMode: 'kiosk' });
+  const link = page.getByRole('link', { name: 'Mix water', exact: true });
+  await link.click();
+  await expect(link).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: /Set Target volume/ }).click();
+  const keypad = page.getByRole('dialog', { name: 'Target volume' });
+  await keypad.getByRole('button', { name: 'Clear', exact: true }).click();
+  await keypad.getByRole('button', { name: '3', exact: true }).click();
+  await keypad.getByRole('button', { name: '0', exact: true }).dblclick();
+  await keypad.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Water calculator' }).locator('dd')).toHaveText([
+    '263.8 g',
+    '24.2 g',
+    '12.0 g'
+  ]);
+});
 
 for (const signedIn of [false, true]) {
   test(`mobile navigation closes on keyboard exit ${signedIn ? 'signed in' : 'signed out'}`, async ({
@@ -217,7 +326,12 @@ test('signing out through navigation clears the session and opens sign in', asyn
   const navigation = page.getByRole('navigation', { name: 'Main navigation', exact: true });
   await navigation.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(navigation.locator('a, button')).toHaveText(['Home', 'Coffees', 'Sign in']);
+  await expect(navigation.locator('a, button')).toHaveText([
+    'Home',
+    'Coffees',
+    'Mix water',
+    'Sign in'
+  ]);
 });
 
 test('navigation keeps focus on a visible control when crossing the mobile breakpoint', async ({

@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import type { WaterProfile } from './types';
   import {
+    baristaHustleWaterUrl,
     presetWater,
     waterLabel,
     waterMixDescription,
@@ -46,7 +47,7 @@
         <div class="mix">
           <p class="hint">
             Enter the weights for your batch. <a
-              href="https://www.baristahustle.com/diy-water-recipes-the-world-in-two-bottles/"
+              href={baristaHustleWaterUrl}
               target="_blank"
               rel="noreferrer">Barista Hustle concentrate recipes</a
             >

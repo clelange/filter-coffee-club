@@ -67,6 +67,15 @@
   });
 </script>
 
+{#snippet mixWaterLink()}
+  <a
+    class:active={page.url.pathname === '/water'}
+    aria-current={page.url.pathname === '/water' ? 'page' : undefined}
+    href="/water"
+    onclick={closeNav}>Mix water</a
+  >
+{/snippet}
+
 <svelte:window
   onkeydown={handleNavKeydown}
   onclick={handleOutsideInteraction}
@@ -101,6 +110,7 @@
           href="/equipment"
           onclick={closeNav}>Equipment</a
         >
+        {@render mixWaterLink()}
         <a
           class:active={page.url.pathname === '/profiles' ||
             (page.url.pathname.startsWith('/profiles/') &&
@@ -139,6 +149,7 @@
       <a class:active={page.url.pathname.startsWith('/coffees')} href="/coffees" onclick={closeNav}
         >Coffees</a
       >
+      {@render mixWaterLink()}
       <a href={loginPath()} onclick={closeNav}>Sign in</a>
     {/if}
   {/if}
