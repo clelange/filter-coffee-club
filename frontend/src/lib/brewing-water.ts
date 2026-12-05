@@ -15,7 +15,7 @@ const recipes: Record<MineralWater['preset'], [number, number, number]> = {
 
 export const waterPresets = Object.keys(recipes) as MineralWater['preset'][];
 export type WaterDraft =
-  | { preset: 'Tap water' }
+  | Exclude<WaterProfile, MineralWater>
   | {
       preset: MineralWater['preset'];
       buffer_g: number | null;
@@ -24,13 +24,13 @@ export type WaterDraft =
     };
 
 export function presetWater(preset: WaterProfile['preset']): WaterProfile {
-  if (preset === 'Tap water') return { preset };
+  if (preset === 'Tap water' || preset === 'Filtered water') return { preset };
   const [buffer_g, magnesium_g, distilled_g] = recipes[preset];
   return { preset, buffer_g, magnesium_g, distilled_g };
 }
 
 export function isValidWaterProfile(draft: WaterDraft): draft is WaterProfile {
-  if (draft.preset === 'Tap water') return true;
+  if (!('buffer_g' in draft)) return true;
   const weights = [draft.buffer_g, draft.magnesium_g, draft.distilled_g];
   return (
     weights.every((w) => w !== null && Number.isFinite(w) && w >= 0) &&
@@ -70,7 +70,7 @@ export function waterMixDescription(water: MineralWater): string {
 }
 
 export function waterLabel(water: WaterProfile): string {
-  if (water.preset === 'Tap water') return water.preset;
+  if (!('buffer_g' in water)) return water.preset;
   const recipe = recipes[water.preset];
   const matches = microgramsPerLitre(water).every(
     (micrograms, i) => Number(micrograms) === Math.round(recipe[i] * 1_000_000)

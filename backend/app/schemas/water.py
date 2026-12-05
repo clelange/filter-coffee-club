@@ -12,6 +12,12 @@ class TapWater(BaseModel):
     preset: Literal["Tap water"]
 
 
+class FilteredWater(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    preset: Literal["Filtered water"]
+
+
 Weight = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -51,4 +57,4 @@ class MineralWater(BaseModel):
         return self
 
 
-WaterProfile = Annotated[TapWater | MineralWater, Field(discriminator="preset")]
+WaterProfile = Annotated[TapWater | FilteredWater | MineralWater, Field(discriminator="preset")]

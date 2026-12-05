@@ -1945,6 +1945,44 @@ test('Pi operator brews, then phone and kiosk tasters rate', async ({ page, brow
     .toBe('kiosk');
 });
 
+test('filtered water is saved and carried over when repeating a brew', async ({ page }) => {
+  const session = await loginAda(page);
+  const coffee = await createTestCoffee(page, session, 'Filtered water trial');
+  await page.goto(`/brews/new?coffee=${coffee.id}&kiosk=0`);
+  await page
+    .getByRole('combobox', { name: 'Choose a grinder' })
+    .selectOption({ label: 'Comandante C40' });
+  await page.getByRole('button', { name: /Medium washed \/ balanced/ }).click();
+
+  const selector = page.getByRole('combobox', { name: 'Brewing water' });
+  await selector.selectOption('SCA');
+  await page.getByText('Adjust water recipe', { exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Buffer concentrate' })).toBeVisible();
+  await selector.selectOption('Filtered water');
+  await expect(page.getByText('Adjust water recipe', { exact: true })).toHaveCount(0);
+
+  const created = page.waitForResponse(
+    (res) => res.url().endsWith('/api/v1/brews') && res.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Save and open brew mode' }).click();
+  const response = await created;
+  expect(response.ok()).toBeTruthy();
+  const brew = await response.json();
+  try {
+    expect(brew.water_profile).toEqual({ preset: 'Filtered water' });
+    await expect(page).toHaveURL(`${e2eBaseURL}/brews/${brew.id}`);
+    await expect(page.getByText('Filtered water', { exact: true })).toBeVisible();
+    await page.goto(`/brews/new?repeat=${brew.id}`);
+    await expect(selector).toHaveValue('Filtered water');
+    await expect(page.getByText('Adjust water recipe', { exact: true })).toHaveCount(0);
+  } finally {
+    await page.request.post(`/api/v1/brews/${brew.id}/cancel`, {
+      headers: { 'X-CSRF-Token': session.csrf_token },
+      data: { revision: brew.revision }
+    });
+  }
+});
+
 for (const { rounding, distilled, stored, display } of [
   {
     rounding: 'microgram',
@@ -1972,7 +2010,7 @@ for (const { rounding, distilled, stored, display } of [
     const adjustWater = page.getByText('Adjust water recipe', { exact: true });
     await expect(selector).toHaveValue('Tap water');
     await expect(adjustWater).toBeHidden();
-    await expect(selector.locator('option')).toHaveCount(9);
+    await expect(selector.locator('option')).toHaveCount(10);
     await selector.selectOption('Pretty Hard');
     await expect(page.getByRole('textbox', { name: 'Buffer concentrate' })).toBeHidden();
     await adjustWater.click();

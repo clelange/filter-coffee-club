@@ -33,12 +33,13 @@
       onchange={(event) => selectPreset(event.currentTarget.value as WaterProfile['preset'])}
     >
       <option>Tap water</option>
+      <option>Filtered water</option>
       {#each waterPresets as preset}
         <option value={preset}>{profile?.preset === preset ? waterLabel(profile) : preset}</option>
       {/each}
     </select>
   </label>
-  {#if draft.preset !== 'Tap water' && original.preset !== 'Tap water'}
+  {#if 'buffer_g' in draft && 'buffer_g' in original}
     {#key draft.preset}
       <details oninvalidcapture={(event) => (event.currentTarget.open = true)}>
         <summary>Adjust water recipe</summary>
@@ -62,7 +63,7 @@
               />
             {/each}
           </div>
-          {#if profile && profile.preset !== 'Tap water'}
+          {#if profile && 'buffer_g' in profile}
             <p role="status">
               <strong>{waterLabel(profile)}</strong><br />{waterMixDescription(profile)}
             </p>

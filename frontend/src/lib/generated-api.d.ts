@@ -1492,7 +1492,7 @@ export interface components {
             /** Brew Name */
             brew_name?: string | null;
             /** Water Profile */
-            water_profile?: components["schemas"]["TapWater"] | components["schemas"]["MineralWater"];
+            water_profile?: components["schemas"]["TapWater"] | components["schemas"]["FilteredWater"] | components["schemas"]["MineralWater"];
             /** Coffee Id */
             coffee_id: number;
             /** Grinder Id */
@@ -1542,7 +1542,7 @@ export interface components {
             /** Brew Name */
             brew_name?: string | null;
             /** Water Profile */
-            water_profile?: components["schemas"]["TapWater"] | components["schemas"]["MineralWater"];
+            water_profile?: components["schemas"]["TapWater"] | components["schemas"]["FilteredWater"] | components["schemas"]["MineralWater"];
             /** Coffee Id */
             coffee_id: number;
             /** Grinder Id */
@@ -1615,7 +1615,7 @@ export interface components {
             /** Brew Name */
             brew_name?: string | null;
             /** Water Profile */
-            water_profile: components["schemas"]["TapWater"] | components["schemas"]["MineralWater"];
+            water_profile: components["schemas"]["TapWater"] | components["schemas"]["FilteredWater"] | components["schemas"]["MineralWater"];
             /** Coffee Id */
             coffee_id: number;
             /** Grinder Id */
@@ -1705,7 +1705,7 @@ export interface components {
             /** Brew Name */
             brew_name?: string | null;
             /** Water Profile */
-            water_profile?: components["schemas"]["TapWater"] | components["schemas"]["MineralWater"];
+            water_profile?: components["schemas"]["TapWater"] | components["schemas"]["FilteredWater"] | components["schemas"]["MineralWater"];
             /** Coffee Id */
             coffee_id: number;
             /** Grinder Id */
@@ -1753,7 +1753,7 @@ export interface components {
             /** Brew Name */
             brew_name?: string | null;
             /** Water Profile */
-            water_profile: components["schemas"]["TapWater"] | components["schemas"]["MineralWater"];
+            water_profile: components["schemas"]["TapWater"] | components["schemas"]["FilteredWater"] | components["schemas"]["MineralWater"];
             /** Coffee Id */
             coffee_id: number;
             /** Grinder Id */
@@ -2032,6 +2032,14 @@ export interface components {
             photo_framing: components["schemas"]["PhotoFraming"] | null;
             /** Archived */
             archived: boolean;
+        };
+        /** FilteredWater */
+        FilteredWater: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            preset: "Filtered water";
         };
         /** FlavorAxisSummary */
         FlavorAxisSummary: {

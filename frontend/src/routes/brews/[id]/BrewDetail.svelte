@@ -594,7 +594,7 @@
 {#snippet brewingWater(profile: WaterProfile)}
   <p>
     Brewing water · <strong>{waterLabel(profile)}</strong>
-    {#if profile.preset !== 'Tap water'}<br />{waterMixDescription(profile)}{/if}
+    {#if 'buffer_g' in profile}<br />{waterMixDescription(profile)}{/if}
   </p>
 {/snippet}
 

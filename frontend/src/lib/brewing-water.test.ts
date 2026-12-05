@@ -10,7 +10,7 @@ import {
 describe('brewing water', () => {
   it.each(waterPresets)('preserves the %s preset at different batch sizes', (preset) => {
     const original = presetWater(preset);
-    if (original.preset === 'Tap water') throw new Error('Expected a mineral water recipe');
+    if (!('buffer_g' in original)) throw new Error('Expected a mineral water recipe');
     const halfBatch = {
       preset,
       buffer_g: original.buffer_g / 2,

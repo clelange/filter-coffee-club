@@ -25,12 +25,14 @@ def test_water_profile_is_normalised_and_preserved_through_the_brew_lifecycle(tm
             "grinder_setting": 30,
         }
         tap = {"preset": "Tap water"}
+        filtered = {"preset": "Filtered water"}
         batch = {"preset": "SCA", "buffer_g": 20.01, "magnesium_g": 35, "distilled_g": 444.99}
         per_litre = {"preset": "SCA", "buffer_g": 40.02, "magnesium_g": 70, "distilled_g": 889.98}
         url = "/api/v1/brews"
         for invalid in (
             {**batch, "preset": "My mix"},
             {**batch, "preset": "Tap water"},
+            {**batch, **filtered},
             {**batch, "buffer_g": -1},
             {"preset": "SCA"},
             {**batch, "buffer_g": 0, "magnesium_g": 0, "distilled_g": 0},
@@ -74,10 +76,10 @@ def test_water_profile_is_normalised_and_preserved_through_the_brew_lifecycle(tm
                 **recipe,
                 "revision": completed["revision"],
                 "total_brew_time_s": 180,
-                "water_profile": tap,
+                "water_profile": filtered,
             },
         ).json()
-        assert corrected["water_profile"] == tap
+        assert corrected["water_profile"] == filtered
         assert client.post(url, headers=headers, json=recipe).json()["water_profile"] == tap
 
         rows = client.get("/api/v1/exports/json").json()["brews"]
@@ -88,6 +90,13 @@ def test_water_profile_is_normalised_and_preserved_through_the_brew_lifecycle(tm
             exported["water_magnesium_g_per_litre"],
             exported["water_distilled_g_per_litre"],
         ) == ("SCA", 40.02, 70, 889.98)
+        exported = next(row for row in rows if row["id"] == corrected["id"])
+        assert (
+            exported["water_preset"],
+            exported["water_buffer_g_per_litre"],
+            exported["water_magnesium_g_per_litre"],
+            exported["water_distilled_g_per_litre"],
+        ) == ("Filtered water", None, None, None)
         with zipfile.ZipFile(io.BytesIO(client.get("/api/v1/exports/csv").content)) as archive:
             rows = list(csv.DictReader(io.StringIO(archive.read("brews.csv").decode())))
             assert (
