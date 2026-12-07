@@ -207,13 +207,15 @@ test('mixes a batch from the mobile menu before signing in', async ({ page }) =>
   const volume = calculator.getByRole('spinbutton', { name: 'Target volume' });
   const recipe = calculator.getByRole('combobox', { name: 'Recipe' });
   const weights = calculator.locator('dd');
+  await expect(volume).toHaveValue('700');
+  await expect(recipe).toHaveValue('WOC Budapest');
   await expect(recipe.locator('option')).toHaveCount(8);
   await expect(calculator.locator('dt')).toHaveText([
     'Demineralised water',
     'Magnesium concentrate',
     'Buffer concentrate'
   ]);
-  await expect(weights).toHaveText(['527.5 g', '48.4 g', '24.1 g']);
+  await expect(weights).toHaveText(['636.1 g', '35.8 g', '28.1 g']);
   for (const invalid of ['', '0', '12.5']) {
     await volume.fill(invalid);
     await expect(weights).toHaveCount(0);
@@ -236,8 +238,8 @@ test('sets a batch volume with the kiosk keypad', async ({ page }) => {
   await keypad.getByRole('button', { name: '0', exact: true }).dblclick();
   await keypad.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Water calculator' }).locator('dd')).toHaveText([
-    '263.8 g',
-    '24.2 g',
+    '272.6 g',
+    '15.4 g',
     '12.0 g'
   ]);
 });

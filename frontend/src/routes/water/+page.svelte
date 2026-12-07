@@ -4,8 +4,8 @@
   import { selectedOption } from '#lib/selected-option.ts';
   import type { MineralWater } from '#lib/types.ts';
 
-  let volumeMl: number | null = $state(600);
-  let preset: MineralWater['preset'] = $state('Barista Hustle Water Recipe');
+  let volumeMl: number | null = $state(700);
+  let preset: MineralWater['preset'] = $state('WOC Budapest');
   const batch = $derived(waterBatchWeights(preset, volumeMl));
   const ingredients = [
     ['distilled_g', 'Demineralised water'],
